@@ -1,0 +1,222 @@
+{
+  "name": "rust-ghac",
+  "displayName": "Rust-GHAC",
+  "description": "Rust Grammar Highlighting And Completion — a comprehensive Rust completion, snippet, hover, signature-help and semantic-highlighting companion for rust-analyzer.",
+  "version": "1.0.0",
+  "publisher": "ruru",
+  "author": {
+    "name": "ruru"
+  },
+  "license": "MIT",
+  "icon": "icons/icon.png",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Other"
+  ],
+  "keywords": [
+    "rust",
+    "rs",
+    "completion",
+    "autocomplete",
+    "snippet",
+    "syntax",
+    "highlighting",
+    "rust-analyzer",
+    "cargo"
+  ],
+  "main": "./extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onLanguage:rust",
+    "onLanguage:rust-ghac",
+    "onCommand:rustGhac.reindex",
+    "onCommand:rustGhac.showStatus",
+    "onCommand:rustGhac.openSettings",
+    "onCommand:rustGhac.toggleSemanticTokens",
+    "onCommand:rustGhac.showOutput"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true,
+      "description": "Rust-GHAC only reads Rust sources in the workspace to build a completion index; it never executes workspace code."
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "A file-system based index of .rs files is required."
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "rust-ghac",
+        "aliases": [
+          "Rust (GHAC)",
+          "Rust-GHAC"
+        ],
+        "extensions": [
+          ".rsghac"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "rust-ghac",
+        "scopeName": "source.rust.ghac",
+        "path": "./syntaxes/rust.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "rustGhac.reindex",
+        "title": "重新索引 Rust 工作区",
+        "category": "Rust-GHAC",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "rustGhac.showStatus",
+        "title": "显示索引状态与统计",
+        "category": "Rust-GHAC",
+        "icon": "$(info)"
+      },
+      {
+        "command": "rustGhac.openSettings",
+        "title": "打开设置",
+        "category": "Rust-GHAC",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "rustGhac.toggleSemanticTokens",
+        "title": "切换语义高亮",
+        "category": "Rust-GHAC",
+        "icon": "$(symbol-color)"
+      },
+      {
+        "command": "rustGhac.showOutput",
+        "title": "显示日志",
+        "category": "Rust-GHAC"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "rustGhac.reindex",
+          "when": "editorLangId == rust || editorLangId == rust-ghac"
+        },
+        {
+          "command": "rustGhac.showStatus",
+          "when": "editorLangId == rust || editorLangId == rust-ghac"
+        },
+        {
+          "command": "rustGhac.toggleSemanticTokens",
+          "when": "editorLangId == rust || editorLangId == rust-ghac"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "rustGhac.reindex",
+          "when": "editorLangId == rust",
+          "group": "navigation@9"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Rust-GHAC",
+      "properties": {
+        "rust-ghac.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "总开关：是否启用 Rust-GHAC 的补全、Hover、签名帮助、语义高亮与索引。"
+        },
+        "rust-ghac.completion.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用补全（与 rust-analyzer 并存，作为增强层）。"
+        },
+        "rust-ghac.completion.stdlib": {
+          "type": "boolean",
+          "default": true,
+          "description": "补全标准库类型、方法与关联函数（Vec、String、Option、HashMap、Iterator 等）。"
+        },
+        "rust-ghac.completion.snippets": {
+          "type": "boolean",
+          "default": true,
+          "description": "补全 Rust 常用代码片段（fn、match、for、impl、#[test]、迭代器链等）。"
+        },
+        "rust-ghac.completion.projectSymbols": {
+          "type": "boolean",
+          "default": true,
+          "description": "补全当前工作区中定义的结构体、枚举、Trait、函数、宏、常量与模块。"
+        },
+        "rust-ghac.completion.autoParentheses": {
+          "type": "boolean",
+          "default": true,
+          "description": "接受函数/方法补全时自动插入带参数占位符的括号。关闭后只插入名称。"
+        },
+        "rust-ghac.completion.maxItems": {
+          "type": "number",
+          "default": 300,
+          "minimum": 20,
+          "maximum": 2000,
+          "description": "单次补全返回的最大条目数。"
+        },
+        "rust-ghac.index.maxFiles": {
+          "type": "number",
+          "default": 3000,
+          "minimum": 1,
+          "maximum": 50000,
+          "description": "建立索引时最多扫描的 .rs 文件数。"
+        },
+        "rust-ghac.index.maxFileSizeKB": {
+          "type": "number",
+          "default": 1024,
+          "minimum": 16,
+          "description": "建立索引时忽略大于该大小（KB）的 .rs 文件。"
+        },
+        "rust-ghac.index.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/target/**",
+            "**/.git/**",
+            "**/node_modules/**"
+          ],
+          "description": "索引时排除的 glob。"
+        },
+        "rust-ghac.semanticTokens.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "为工程内定义的类型、函数、宏、字段等叠加语义高亮（补足纯 TextMate 语法无法区分用户符号的问题）。"
+        },
+        "rust-ghac.hover.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用 Hover 文档（标准库知识与工作区符号）。"
+        },
+        "rust-ghac.signatureHelp.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用函数签名的参数提示。"
+        },
+        "rust-ghac.trace": {
+          "type": "boolean",
+          "default": false,
+          "description": "在“Rust-GHAC”输出面板打印调试日志。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node test/run-tests.js",
+    "package": "bash scripts/package-vsix.sh",
+    "install:local": "bash scripts/install-local.sh"
+  }
+}
